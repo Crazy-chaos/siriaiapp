@@ -21,7 +21,7 @@ jobs:
           cd src
           python3 tools/make_source.py source --inline jinsb/default_source.json
           python3 tools/make_stay.py || true
-          sudo xcode-select -s /Applications/Xcode_26.0.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
           xcodebuild -project jinsb.xcodeproj -scheme jinsb -configuration Release -sdk iphoneos -derivedDataPath build ARCHS=arm64e ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build
           mkdir -p ../Payload
           cp -r build/Build/Products/Release-iphoneos/jinsb.app ../Payload/
