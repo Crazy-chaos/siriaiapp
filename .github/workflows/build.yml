@@ -2,7 +2,7 @@ name: build-jinsb-mic
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Clone upstream jinsb and add mic permission
         run: |
