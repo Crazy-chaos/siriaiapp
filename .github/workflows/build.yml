@@ -1,0 +1,32 @@
+name: build-jinsb-mic
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Clone upstream jinsb and add mic permission
+        run: |
+          git clone --depth 1 https://github.com/34306/jinsb.git src
+          cd src
+          python3 - << 'PY'
+          p='jinsb/Info.plist'; s=open(p).read()
+          add='\t<key>NSMicrophoneUsageDescription</key>\n\t<string>语音对话需要麦克风</string>\n\t<key>NSSpeechRecognitionUsageDescription</key>\n\t<string>语音转文字需要语音识别</string>\n'
+          if 'NSMicrophoneUsageDescription' not in s:
+              s=s.replace('\t<key>NSLocalNetworkUsageDescription</key>', add+'\t<key>NSLocalNetworkUsageDescription</key>')
+              open(p,'w').write(s)
+          PY
+          grep -A1 Microphone jinsb/Info.plist
+      - name: Build unsigned IPA (arm64e)
+        run: |
+          cd src
+          python3 tools/make_source.py source --inline jinsb/default_source.json
+          python3 tools/make_stay.py || true
+          sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
+          xcodebuild -project jinsb.xcodeproj -scheme jinsb -configuration Release -sdk iphoneos -derivedDataPath build ARCHS=arm64e ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= build
+          mkdir -p ../Payload
+          cp -r build/Build/Products/Release-iphoneos/jinsb.app ../Payload/
+          cd .. && zip -r jinsb-mic.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jinsb-mic-ipa
+          path: jinsb-mic.ipa
